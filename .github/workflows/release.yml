@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to delete the Nix store cache that a new one replaces
 
 concurrency:
   group: release
@@ -78,6 +79,27 @@ jobs:
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
+
+      # The compiled dependencies (nix/package.nix: `deps`) depend on neither our code nor the
+      # version number. Their name is the key of the cache: while they stay the same, a release
+      # compiles only our own crates.
+      - name: Key of the Nix store cache
+        id: cache
+        run: |
+          deps=$(nix eval --raw .#deps.drvPath)
+          echo "key=nix-$(basename "$deps" .drv)" >> "$GITHUB_OUTPUT"
+
+      # The Nix store: toolchain, libraries and the compiled dependencies. Saved at the end of
+      # the job when the key is new; the cache it replaces is deleted then (a repository has
+      # 10 GB for caches).
+      - name: Nix store from the cache
+        uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: ${{ steps.cache.outputs.key }}
+          purge: true
+          purge-prefixes: nix-
+          purge-created: 0
+          purge-primary-key: never
 
       - name: Stamp the version from the tag
         run: |

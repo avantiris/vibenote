@@ -7,12 +7,15 @@
       url = "github:ralismark/nix-appimage";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Builds the dependencies as a package of their own (nix/package.nix).
+    crane.url = "github:ipetkov/crane";
   };
 
   outputs = {
     self,
     nixpkgs,
     nix-appimage,
+    crane,
   }: let
     systems = [
       "x86_64-linux"
@@ -22,9 +25,11 @@
   in {
     packages = forAll (
       system: pkgs: let
-        vibenote = pkgs.callPackage ./nix/package.nix {};
+        vibenote = pkgs.callPackage ./nix/package.nix {craneLib = crane.mkLib pkgs;};
       in {
         inherit vibenote;
+        # The compiled dependencies alone; the release workflow keys its cache on them.
+        inherit (vibenote) deps;
         default = vibenote;
         appimage = nix-appimage.lib.${system}.mkAppImage {
           program = pkgs.lib.getExe (pkgs.callPackage ./nix/appimage-wrapper.nix {inherit vibenote;});
@@ -56,7 +61,7 @@
 
     # `nixpkgs.overlays = [ vibenote.overlays.default ];` then `pkgs.vibenote`.
     overlays.default = final: _prev: {
-      vibenote = final.callPackage ./nix/package.nix {};
+      vibenote = final.callPackage ./nix/package.nix {craneLib = crane.mkLib final;};
     };
 
     # The development shell (same as `shell.nix`).

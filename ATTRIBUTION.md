@@ -5,8 +5,8 @@ weights used during development is listed here (AGENTS.md §3). "Use" says wheth
 ship in vibenote or is **evaluation-only**. Owner decision 2026-10-11: IAM-family data and
 IAM-trained weights are evaluation-only; anything shipped must be permissive.
 
-Nothing below is bundled in the product yet. The product's dependency licences will be checked
-by `cargo deny` in `xtask ci` (Phase 3).
+The program itself is AGPL-3.0-only (owner, 2026-11-28; `LICENSE`). Dependency licences are checked
+by `cargo deny` in `xtask ci`.
 
 ## Datasets
 | Item | Author / source | Licence | Use |
@@ -50,5 +50,5 @@ by `cargo deny` in `xtask ci` (Phase 3).
 ## App icon
 | Item | Licence | Use |
 |---|---|---|
-| `assets/icons/vibenote.svg` — a sheet with ruled lines and a pen stroke; own work (agent, 2026-10-20) | MIT (the project's licence) | **shipped**: desktop entry and AppImage icon (flake package) |
-| `assets/icons/hicolor/<size>/vibenote.png` (16–512 px) — rendered from `vibenote.svg` with librsvg's `rsvg-convert` (agent, 2026-10-22) | MIT (the project's licence) | **shipped**: launcher icons (package, AppImage, and the user entry the app installs, R-PLAT-004) |
+| `assets/icons/vibenote.svg` — a sheet with ruled lines and a pen stroke; own work (agent, 2026-10-20) | AGPL-3.0-only (the project's licence) | **shipped**: desktop entry and AppImage icon (flake package) |
+| `assets/icons/hicolor/<size>/vibenote.png` (16–512 px) — rendered from `vibenote.svg` with librsvg's `rsvg-convert` (agent, 2026-10-22) | AGPL-3.0-only (the project's licence) | **shipped**: launcher icons (package, AppImage, and the user entry the app installs, R-PLAT-004) |

@@ -1,7 +1,13 @@
 # The vibenote package: the app, its sandboxed PDF worker and the CLI, with the handwriting
 # assets, pdfium and the libraries the app loads at run time (Vulkan, Wayland, xkbcommon).
+#
+# Built with crane in two steps: the dependencies as a package of their own (`passthru.deps`),
+# then our crates on top of them. A change to our code, or a new version number, does not
+# compile the dependencies again; the release workflow keeps them between runs.
 {
   lib,
+  craneLib,
+  writeText,
   rustPlatform,
   pkg-config,
   cmake,
@@ -23,22 +29,26 @@ let
   cargoToml = lib.importTOML ../Cargo.toml;
   # Only what the build needs: every workspace member's sources (cargo resolves the whole
   # workspace) and the bundled assets; no tests data, docs, plans or spikes.
-  src = lib.fileset.toSource {
-    root = ../.;
-    fileset = lib.fileset.unions [
-      ../Cargo.toml
-      ../Cargo.lock
-      ../.cargo
-      ../crates
-      ../apps
-      ../xtask
-      ../tools/simtab
-      ../tests/acceptance
-      ../assets
-      ../LICENSE
-      ../ATTRIBUTION.md
-    ];
-  };
+  sources = lockFile:
+    lib.fileset.toSource {
+      root = ../.;
+      fileset = lib.fileset.unions (
+        [
+          ../Cargo.toml
+          ../.cargo
+          ../crates
+          ../apps
+          ../xtask
+          ../tools/simtab
+          ../tests/acceptance
+          ../assets
+          ../LICENSE
+          ../ATTRIBUTION.md
+        ]
+        ++ lib.optional lockFile ../Cargo.lock
+      );
+    };
+  src = sources true;
   # Libraries opened with dlopen at run time.
   runtimeLibs = [
     wayland
@@ -46,45 +56,82 @@ let
     vulkan-loader
     libGL
   ];
+
+  # What the dependencies and our crates are built with.
+  common = {
+    cargoExtraArgs = "--locked --package vibenote --package vibenote-cli --package vibenote-pdfd";
+    cargoVendorDir = craneLib.vendorCargoDeps { cargoLock = ../Cargo.lock; };
+    # The test suite needs a GPU, a Wayland session and test data; `cargo xtask ci` runs it.
+    doCheck = false;
+
+    # Line tables are not needed in the package (the workspace's release profile keeps them for
+    # local profiling).
+    env.CARGO_PROFILE_RELEASE_DEBUG = "0";
+
+    nativeBuildInputs = [
+      pkg-config
+      cmake
+      makeWrapper
+      rustPlatform.bindgenHook
+    ];
+    buildInputs = runtimeLibs ++ [
+      wayland-protocols
+      libinput
+      udev
+      pipewire
+      libopus
+      alsa-lib
+    ];
+    # cmake is only for crates' build scripts; the workspace itself is built by cargo.
+    dontUseCmakeConfigure = true;
+  };
+
+  # Cargo.lock with the version of the workspace members (the packages without a `source`) set
+  # to 0.0.0.
+  lockWithoutVersion =
+    let
+      blocks = lib.splitString "\n[[package]]\n" (builtins.readFile ../Cargo.lock);
+      clear =
+        block:
+        if lib.hasInfix "\nsource = " block then
+          block
+        else
+          lib.concatMapStringsSep "\n" (
+            line: if lib.hasPrefix "version = " line then ''version = "0.0.0"'' else line
+          ) (lib.splitString "\n" block);
+    in
+    writeText "Cargo.lock" (
+      lib.concatStringsSep "\n[[package]]\n" ([ (builtins.head blocks) ] ++ map clear (builtins.tail blocks))
+    );
+
+  # The dependencies, compiled: from the manifests and the lock file alone (crane puts empty
+  # sources beside them), and from those without our version number. The release workflow
+  # stamps a new version for every release; with it in here the dependencies would be compiled
+  # again each time.
+  deps = craneLib.buildDepsOnly (
+    common
+    // {
+      pname = "vibenote";
+      version = "0";
+      dummySrc = craneLib.mkDummySrc {
+        # (Without the lock file: its place is taken by the one below.)
+        src = sources false;
+        cargoLock = lockWithoutVersion;
+        cleanCargoTomlFilter =
+          path:
+          craneLib.filters.cargoTomlDefault path
+          && path != [ "package" "version" ]
+          && path != [ "workspace" "package" "version" ];
+      };
+    }
+  );
 in
-rustPlatform.buildRustPackage {
+craneLib.buildPackage (common // {
   pname = "vibenote";
   inherit (cargoToml.workspace.package) version;
   inherit src;
-
-  cargoLock.lockFile = ../Cargo.lock;
-
-  cargoBuildFlags = [
-    "--package"
-    "vibenote"
-    "--package"
-    "vibenote-cli"
-    "--package"
-    "vibenote-pdfd"
-  ];
-  # The test suite needs a GPU, a Wayland session and test data; `cargo xtask ci` runs it.
-  doCheck = false;
-
-  # Line tables are not needed in the package (the workspace's release profile keeps them for
-  # local profiling).
-  env.CARGO_PROFILE_RELEASE_DEBUG = "0";
-
-  nativeBuildInputs = [
-    pkg-config
-    cmake
-    makeWrapper
-    rustPlatform.bindgenHook
-  ];
-  buildInputs = runtimeLibs ++ [
-    wayland-protocols
-    libinput
-    udev
-    pipewire
-    libopus
-    alsa-lib
-  ];
-  # cmake is only for crates' build scripts; the workspace itself is built by cargo.
-  dontUseCmakeConfigure = true;
+  cargoArtifacts = deps;
+  passthru = { inherit deps; };
 
   postInstall = ''
     # Handwriting packs and the writing/drawing classifier (found through $VIBENOTE_ASSETS).
@@ -135,8 +182,8 @@ rustPlatform.buildRustPackage {
   meta = {
     description = "A fast, paper-like handwriting workspace for the Linux/Wayland desktop";
     homepage = "https://github.com/megakuul/vibenote";
-    license = lib.licenses.mit;
+    license = lib.licenses.agpl3Only;
     mainProgram = "vibenote";
     platforms = lib.platforms.linux;
   };
-}
+})
