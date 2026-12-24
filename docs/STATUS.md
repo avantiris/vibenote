@@ -22,7 +22,5 @@ history are in `plan/STATUS.md`; requirement status is in `docs/parity.md`.
 - No complete green `cargo xtask ci` run on this tree (details: `plan/STATUS.md`, 2026-12-24).
 
 ## Next
-1. Owner: Settings → Pages → Source is still "Deploy from a branch", so GitHub puts the rendered
-   README at https://avantiris.github.io/vibenote/ after every push; the `pages` workflow then
-   replaces it with the site. Set it to "GitHub Actions" to end that.
-2. Afterwards remove "pages-build-deployment" from the triggers in `pages.yml`.
+Nothing open here. The website is live at https://avantiris.github.io/vibenote/ (Pages source:
+"GitHub Actions"). The app's next steps are in `plan/STATUS.md`.

@@ -1,8 +1,8 @@
 # The website (site/) on GitHub Pages. It shows the newest release, so it is built again after
 # every run of the release workflow, not only when the site itself changes.
-# Once, by hand: Settings → Pages → Source: "GitHub Actions". The workflow's own token may not
-# switch Pages on; until it is, the deploy job fails with a 404. Afterwards run this workflow by
-# hand (Actions → pages → Run workflow) or wait for the next release.
+# Needs Settings → Pages → Source: "GitHub Actions"; the workflow's own token may not set it. With
+# Pages off the deploy job fails with a 404; with "Deploy from a branch" GitHub replaces the site
+# with the rendered README after every push.
 name: pages
 
 on:
@@ -13,11 +13,8 @@ on:
       - assets/icons/vibenote.svg
       - .github/workflows/pages.yml
   # Not `on: release`: GitHub starts no workflows for releases made with the workflow token.
-  # "pages-build-deployment" is GitHub's own run while Source is "Deploy from a branch": it
-  # puts the rendered README online with every push. Running after it brings the site back; with
-  # Source set to "GitHub Actions" it never runs.
   workflow_run:
-    workflows: [release, pages-build-deployment]
+    workflows: [release]
     types: [completed]
     branches: [main]
   workflow_dispatch:
