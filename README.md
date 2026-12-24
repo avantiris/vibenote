@@ -12,11 +12,11 @@ Linux on x86-64 with Wayland, Vulkan and PipeWire.
 ## Get it
 
 - **AppImage**: download `vibenote-v<version>-x86_64.AppImage` from the
-  [releases](https://github.com/megakuul/vibenote/releases/latest), make
+  [releases](https://github.com/avantiris/vibenote/releases/latest), make
   it executable, run it. For AMD and Intel graphics (Mesa's Vulkan drivers
   are inside, with lavapipe on the CPU as a fallback); NVIDIA's proprietary
   driver is not used from inside it, there use Nix.
-- **Nix**: `nix run github:megakuul/vibenote`, or add
+- **Nix**: `nix run github:avantiris/vibenote`, or add
   `packages.x86_64-linux.default` of this flake to your profile (launcher
   entry and icon included). There is an overlay too
   (`nixpkgs.overlays = [ vibenote.overlays.default ];`, then `pkgs.vibenote`).
@@ -50,6 +50,16 @@ A push to `main` makes a release when its commits call for one
 the version (`tools/release/next-version.py`), builds the AppImage with
 Nix and publishes it with the changelog and its sha256. Running the
 workflow by hand with a tag rebuilds that release's AppImage.
+
+The website is in `site/`; the `pages` workflow publishes it on GitHub Pages
+when it changes and after each release, whose version, size and checksum it
+shows. It needs Settings → Pages → Source set to "GitHub Actions" once.
+
+```
+python3 -B -m unittest discover -s site   # its tests
+gh api repos/avantiris/vibenote/releases > /tmp/releases.json
+python3 -B site/build.py --releases /tmp/releases.json --out /tmp/vibenote-site
+```
 
 ## Licence
 

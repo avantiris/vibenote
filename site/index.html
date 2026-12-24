@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibenote: handwritten notes for Linux</title>
+  <meta name="description" content="An infinite sheet of paper for your pen tablet, on Linux and Wayland. Install it on NixOS or download the AppImage.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="vibenote.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./"><img src="vibenote.svg" width="32" height="32" alt="">vibenote</a>
+    <nav>
+      <a href="#nixos">NixOS</a>
+      <a href="#appimage">AppImage</a>
+      <a href="https://github.com/avantiris/vibenote">Source</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Handwritten notes on an endless sheet of paper</h1>
+      <p>Write with a pen tablet, mark up PDFs, record audio next to your ink and search your own
+        handwriting. vibenote runs on Linux with Wayland and keeps your notes on your computer.</p>
+      <p class="actions">
+        <a class="button primary" href="{{appimage_url}}">Download AppImage</a>
+        <a class="button" href="#nixos">Install on NixOS</a>
+      </p>
+      <p class="fine">Version {{version}}, {{appimage_size}}, for x86-64</p>
+    </section>
+
+    <img class="shot" src="screenshot.png" width="2160" height="1350"
+      alt="The vibenote window: folders on the left, a handwritten physics note with a sketched curve on lined paper on the right.">
+
+    <section id="nixos" class="install">
+      <h2>NixOS and Nix</h2>
+      <div>
+        <p>Try it without installing anything:</p>
+        <pre><code>nix run github:avantiris/vibenote</code></pre>
+        <p>To keep it, add the flake to your system configuration, then run
+          <code>sudo nixos-rebuild switch --flake .#my-host</code>:</p>
+        <pre><code>{{nixos_flake}}</code></pre>
+        <p>With Nix on another distribution, install it into your profile:</p>
+        <pre><code>nix profile install github:avantiris/vibenote</code></pre>
+        <p class="note">These commands need flakes. If Nix says they are disabled, add
+          <code>experimental-features = nix-command flakes</code> to <code>nix.conf</code>.
+          Nix builds vibenote from source, so the first install takes a while.</p>
+      </div>
+    </section>
+
+    <section id="appimage" class="install">
+      <h2>AppImage</h2>
+      <div>
+        <p>One file for other distributions. Download it, make it executable and start it:</p>
+        <pre><code>curl -LO {{appimage_url}}
+chmod +x {{appimage_name}}
+./{{appimage_name}}</code></pre>
+        <p>On its first start it adds itself to your app launcher.</p>
+        <p>To check the download, compare its SHA-256 (also in the
+          <a href="{{checksum_url}}">checksum file</a>):</p>
+        <pre><code>echo "{{appimage_sha256}}  {{appimage_name}}" | sha256sum -c</code></pre>
+
+        <h3>Graphics</h3>
+        <p>Drivers for AMD and Intel are included. NVIDIA's own driver is not used from inside the
+          AppImage; install with Nix there.</p>
+
+        <h3>Ubuntu 24.04 and later</h3>
+        <p>Ubuntu restricts the user namespaces the AppImage needs. If it does not start, allow
+          them until the next reboot. This lifts the restriction for every program:</p>
+        <pre><code>sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Free software under the
+      <a href="https://github.com/avantiris/vibenote/blob/main/LICENSE">GNU AGPL, version 3</a>.
+      © 2026 Avantiris Association.</p>
+    <p><a href="{{release_url}}">What changed in {{version}}</a></p>
+  </footer>
+
+  <script>
+    // Copy buttons are added here so that the page has none that do nothing without JavaScript.
+    if (navigator.clipboard) {
+      for (const pre of document.querySelectorAll("pre")) {
+        const box = document.createElement("div");
+        const button = document.createElement("button");
+        box.className = "code";
+        button.type = "button";
+        button.textContent = "Copy";
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+          }
+          setTimeout(() => { button.textContent = "Copy"; }, 1500);
+        });
+        pre.replaceWith(box);
+        box.append(pre, button);
+      }
+    }
+  </script>
+</body>
+</html>

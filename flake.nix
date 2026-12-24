@@ -72,9 +72,33 @@
     );
 
     checks = forAll (
-      system: _pkgs: {
-        vibenote = self.packages.${system}.vibenote;
-      }
+      system: pkgs:
+        {
+          vibenote = self.packages.${system}.vibenote;
+          # The website's build (site/build.py).
+          site = pkgs.runCommand "vibenote-site-tests" {nativeBuildInputs = [pkgs.python3];} ''
+            mkdir -p assets/icons
+            cp -r ${./site} site
+            cp ${./assets/icons/vibenote.svg} assets/icons/vibenote.svg
+            python3 -B -m unittest discover -s site
+            touch $out
+          '';
+        }
+        # The NixOS configuration the website shows has to evaluate and contain the app.
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          site-nixos-example = let
+            example = (import ./site/nixos/flake.nix).outputs {
+              inherit nixpkgs;
+              vibenote = self;
+            };
+            host = example.nixosConfigurations.my-host;
+          in
+            assert builtins.elem self.packages.${system}.vibenote host.config.environment.systemPackages;
+            # Forces the evaluation of the whole system without building it.
+              pkgs.writeText "vibenote-site-nixos-example" (
+                builtins.unsafeDiscardStringContext host.config.system.build.toplevel.drvPath
+              );
+        }
     );
 
     formatter = forAll (system: pkgs: pkgs.nixfmt);

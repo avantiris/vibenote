@@ -142,8 +142,12 @@ jobs:
           name="vibenote-${TAG}-x86_64.AppImage"
           install -m755 result-appimage "$name"
           sha256sum "$name" > "$name.sha256"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$name" "$name.sha256" --clobber
+          else
             printf '%s\n' "${CHANGELOG:-Release $TAG}" > notes.md
-            gh release create "$TAG" --verify-tag --title "vibenote $TAG" --notes-file notes.md
+            # With the files on the command line gh publishes the release after their upload, so
+            # the latest release always has its AppImage (the website and the README link to it).
+            gh release create "$TAG" "$name" "$name.sha256" \
+              --verify-tag --title "vibenote $TAG" --notes-file notes.md
           fi
-          gh release upload "$TAG" "$name" "$name.sha256" --clobber

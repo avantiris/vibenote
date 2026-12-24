@@ -1,0 +1,24 @@
+[
+  {
+    "tag_name": "v0.1.0",
+    "draft": false,
+    "prerelease": false,
+    "html_url": "https://github.com/avantiris/vibenote/releases/tag/v0.1.0",
+    "assets": [
+      {
+        "name": "vibenote-v0.1.0-x86_64.AppImage",
+        "state": "uploaded",
+        "size": 443564744,
+        "digest": "sha256:1ba93d6d9b71bd06f866451950352875c0648fb225c8f3f0d81d1e414f97c56b",
+        "browser_download_url": "https://github.com/avantiris/vibenote/releases/download/v0.1.0/vibenote-v0.1.0-x86_64.AppImage"
+      },
+      {
+        "name": "vibenote-v0.1.0-x86_64.AppImage.sha256",
+        "state": "uploaded",
+        "size": 98,
+        "digest": "sha256:9eb83eae3477336f0a722d06fd060853c07cfbfa88e6636b1455109221ea7aea",
+        "browser_download_url": "https://github.com/avantiris/vibenote/releases/download/v0.1.0/vibenote-v0.1.0-x86_64.AppImage.sha256"
+      }
+    ]
+  }
+]
