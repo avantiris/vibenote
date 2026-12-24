@@ -19,10 +19,8 @@ history are in `plan/STATUS.md`; requirement status is in `docs/parity.md`.
   published AppImage matches the checksum and opens its window (headless Sway, lavapipe).
 
 ## Not verified
-- The deploy job of `pages` has not succeeded: GitHub answers 404, Pages is not enabled.
 - No complete green `cargo xtask ci` run on this tree (details: `plan/STATUS.md`, 2026-12-24).
 
 ## Next
-1. Owner: Settings → Pages → Source: "GitHub Actions" in `avantiris/vibenote`, then run the
-   `pages` workflow by hand.
-2. Check the site, then link it from the README.
+Nothing open here. The website is live at https://avantiris.github.io/vibenote/ (checked
+2026-12-24: v0.2.0, all links work). The app's next steps are in `plan/STATUS.md`.

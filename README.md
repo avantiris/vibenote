@@ -9,6 +9,8 @@ Linux on x86-64 with Wayland, Vulkan and PipeWire.
 > [!WARNING]
 > Application was cleanroom implemented by LLMs (in Rust); if you are interested in my work read the spec / guardrails not the code.
 
+Website: <https://avantiris.github.io/vibenote/>
+
 ## Get it
 
 - **AppImage**: download `vibenote-v<version>-x86_64.AppImage` from the
@@ -53,7 +55,7 @@ workflow by hand with a tag rebuilds that release's AppImage.
 
 The website is in `site/`; the `pages` workflow publishes it on GitHub Pages
 when it changes and after each release, whose version, size and checksum it
-shows. It needs Settings → Pages → Source set to "GitHub Actions" once.
+shows. It needs Settings → Pages → Source set to "GitHub Actions".
 
 ```
 python3 -B -m unittest discover -s site   # its tests
