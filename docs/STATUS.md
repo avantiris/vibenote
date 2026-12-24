@@ -25,4 +25,4 @@ history are in `plan/STATUS.md`; requirement status is in `docs/parity.md`.
 1. Owner: Settings → Pages → Source is still "Deploy from a branch", so GitHub puts the rendered
    README at https://avantiris.github.io/vibenote/ after every push; the `pages` workflow then
    replaces it with the site. Set it to "GitHub Actions" to end that.
-2. Afterwards remove "pages build and deployment" from the triggers in `pages.yml`.
+2. Afterwards remove "pages-build-deployment" from the triggers in `pages.yml`.
