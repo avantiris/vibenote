@@ -1,7 +1,8 @@
 # The website (site/) on GitHub Pages. It shows the newest release, so it is built again after
 # every run of the release workflow, not only when the site itself changes.
 # Once, by hand: Settings → Pages → Source: "GitHub Actions". The workflow's own token may not
-# switch Pages on.
+# switch Pages on; until it is, the deploy job fails with a 404. Afterwards run this workflow by
+# hand (Actions → pages → Run workflow) or wait for the next release.
 name: pages
 
 on:
