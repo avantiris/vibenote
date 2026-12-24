@@ -13,8 +13,11 @@ on:
       - assets/icons/vibenote.svg
       - .github/workflows/pages.yml
   # Not `on: release`: GitHub starts no workflows for releases made with the workflow token.
+  # "pages build and deployment" is GitHub's own run while Source is "Deploy from a branch": it
+  # puts the rendered README online with every push. Running after it brings the site back; with
+  # Source set to "GitHub Actions" it never runs.
   workflow_run:
-    workflows: [release]
+    workflows: [release, pages build and deployment]
     types: [completed]
     branches: [main]
   workflow_dispatch:
