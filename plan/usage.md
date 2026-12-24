@@ -36,3 +36,4 @@ quality (AGENTS.md §5). One row per task or review; add a row when a task finis
 | 2026-10-14 | M6–M9 review fixes, M9.6 fine-tuning setup | main session (Opus 5.5) | done / training running | — |
 | 2026-10-14 | M11 owner feedback: cursors, selection drag, shape tool + snap, text tool, prettify suggestions, icons/tree styling | main session (Opus 5.5) | done; live-checked with simtab [sim] | — |
 | 2026-11-28 | Licence AGPL-3.0, README in shotgun's layout, dependency caching for the release build (crane + Nix store cache) | main session (Fable 5), no subagents | see STATUS 2026-11-28 | a first version duplicated the packaging of 2026-10-20/22 because the local checkout was two commits behind `origin/main`; dropped at the rebase |
+| 2026-12-24 | Website, `pages` workflow, check of the release build | main session, no subagents | see STATUS 2026-12-24 | — |

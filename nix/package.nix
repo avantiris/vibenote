@@ -181,7 +181,7 @@ craneLib.buildPackage (common // {
 
   meta = {
     description = "A fast, paper-like handwriting workspace for the Linux/Wayland desktop";
-    homepage = "https://github.com/megakuul/vibenote";
+    homepage = "https://github.com/avantiris/vibenote";
     license = lib.licenses.agpl3Only;
     mainProgram = "vibenote";
     platforms = lib.platforms.linux;
